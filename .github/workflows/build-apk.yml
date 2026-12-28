@@ -29,8 +29,6 @@ jobs:
 
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
-        with:
-          accept-license: true
 
       - name: Build APK
         working-directory: source
