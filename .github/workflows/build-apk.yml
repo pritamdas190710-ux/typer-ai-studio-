@@ -6,6 +6,7 @@ on:
   push:
     paths:
       - 'TYPER_AI.zip'
+      - 'debug.keystore'
       - '.github/workflows/build-apk.yml'
 
 jobs:
@@ -41,24 +42,42 @@ jobs:
         run: |
           sdkmanager "platform-tools" "platforms;android-37.0" "build-tools;37.0.0"
 
-      - name: Generate Debug Keystore
+      - name: Prepare Debug Keystore
         run: |
-          keytool -genkeypair -v \
+          if [ -f debug.keystore ]; then
+            cp debug.keystore source/debug.keystore
+          else
+            keytool -genkeypair -v \
+              -keystore source/debug.keystore \
+              -storetype JKS \
+              -storepass android \
+              -alias androiddebugkey \
+              -keypass android \
+              -keyalg RSA \
+              -keysize 2048 \
+              -validity 10000 \
+              -dname "CN=Android Debug,O=Android,C=US"
+          fi
+
+          keytool -list -v \
             -keystore source/debug.keystore \
-            -storetype JKS \
             -storepass android \
-            -alias androiddebugkey \
-            -keypass android \
-            -keyalg RSA \
-            -keysize 2048 \
-            -validity 10000 \
-            -dname "CN=Android Debug,O=Android,C=US"
+            -alias androiddebugkey
+
+      - name: Upload Debug Keystore
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: TYPER-AI-debug-keystore
+          path: source/debug.keystore
+          if-no-files-found: error
 
       - name: Build APK
         working-directory: source
         run: ./gradlew assembleDebug
 
       - name: Upload APK
+        if: success()
         uses: actions/upload-artifact@v4
         with:
           name: TYPER-AI-APK
