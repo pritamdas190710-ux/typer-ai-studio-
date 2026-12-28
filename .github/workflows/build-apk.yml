@@ -1,4 +1,3 @@
-
 name: Build TYPER AI APK
 
 on:
@@ -18,7 +17,7 @@ jobs:
 
       - name: Extract Android project
         run: |
-          mkdir source
+          mkdir -p source
           unzip -q TYPER_AI.zip -d source
           chmod +x source/gradlew
 
@@ -30,9 +29,8 @@ jobs:
 
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
-
-      - name: Accept Android SDK Licenses
-        run: yes | sdkmanager --licenses
+        with:
+          accept-license: true
 
       - name: Build APK
         working-directory: source
